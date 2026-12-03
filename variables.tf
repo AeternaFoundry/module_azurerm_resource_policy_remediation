@@ -28,6 +28,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_policy_remediations : (
+        (length(v.name) >= 1 && length(v.name) <= 260) && (!strcontains(v.name, "%") && !strcontains(v.name, "^") && !strcontains(v.name, "#") && !strcontains(v.name, "/") && !strcontains(v.name, "\\") && !strcontains(v.name, "&") && !strcontains(v.name, "?")) && (!can(regex("[A-Z]", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 1 and 260 characters; must not contain any of: %^#/\\&?; cannot contain upper case letters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_policy_remediations : (
         v.failure_percentage == null || (v.failure_percentage >= 0 && v.failure_percentage <= 1.0)
       )
     ])
@@ -49,6 +57,14 @@ EOT
     ])
     error_message = "must be positive"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_policy_remediations : (
+        v.resource_discovery_mode == null || (contains(["ExistingNonCompliant", "ReEvaluateCompliance"], v.resource_discovery_mode))
+      )
+    ])
+    error_message = "must be one of: ExistingNonCompliant, ReEvaluateCompliance"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
