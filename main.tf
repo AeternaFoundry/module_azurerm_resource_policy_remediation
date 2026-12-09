@@ -10,5 +10,15 @@ resource "azurerm_resource_policy_remediation" "resource_policy_remediations" {
   policy_definition_reference_id = each.value.policy_definition_reference_id
   resource_count                 = each.value.resource_count
   resource_discovery_mode        = each.value.resource_discovery_mode
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

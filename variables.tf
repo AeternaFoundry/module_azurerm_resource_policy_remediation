@@ -12,6 +12,11 @@ Optional:
     - policy_definition_reference_id
     - resource_count
     - resource_discovery_mode
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -24,6 +29,12 @@ EOT
     policy_definition_reference_id = optional(string)
     resource_count                 = optional(number)
     resource_discovery_mode        = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
