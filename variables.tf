@@ -47,6 +47,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_policy_remediations : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.resource_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_policy_remediations : (
         v.failure_percentage == null || (v.failure_percentage >= 0 && v.failure_percentage <= 1.0)
       )
     ])
@@ -71,11 +79,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.resource_policy_remediations : (
+        v.location_filters == null || (alltrue([for x in v.location_filters : length(trimspace(x)) > 0]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.resource_policy_remediations : (
         v.resource_discovery_mode == null || (contains(["ExistingNonCompliant", "ReEvaluateCompliance"], v.resource_discovery_mode))
       )
     ])
-    error_message = "must be one of: ExistingNonCompliant, ReEvaluateCompliance"
+    error_message = "must be one of: \"ExistingNonCompliant\", \"ReEvaluateCompliance\""
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
